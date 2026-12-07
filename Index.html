@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عالمنا الخاص | يوسف & رحومة ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #ff6b81;
+            --accent: #ffd32a;
+            --purple: #a55eea;
+            --mint: #2ed573;
+            --bg-dark: #060208;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --nav-bg: rgba(12, 5, 16, 0.94);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, #26092d 0%, var(--bg-dark) 85%);
+            color: #fff;
+            overflow-x: hidden;
+            padding-bottom: 95px;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           1. شاشة كلمة السر (Lock Screen)
+        ========================================= */
+        #lock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: radial-gradient(circle at center, #230929 0%, #050207 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #lock-overlay.unlocked {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-box {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 117, 140, 0.25);
+            border-radius: 28px;
+            padding: 32px 22px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .lock-pulse {
+            font-size: 3.4rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: pulseBeat 1.6s infinite;
+        }
+
+        @keyframes pulseBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        .pass-field {
+            width: 100%;
+            padding: 14px;
+            margin: 16px 0 12px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.05rem;
+            text-align: center;
+            letter-spacing: 3px;
+            outline: none;
+        }
+
+        .pass-field:focus {
+            border-color: var(--primary);
+        }
+
+        /* =========================================
+           2. الهيدر العلوي ومشغل عمرو دياب
+        ========================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            background: rgba(10, 4, 14, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            background: #1a0b20;
+        }
+
+        .brand-text h2 {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .brand-text span {
+            font-size: 0.7rem;
+            color: #ffb199;
+            display: block;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--glass-border);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* حاوية التطبيق */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 94%;
+            max-width: 470px;
+            margin: 14px auto 0;
+        }
+
+        .tab-view {
+            display: none;
+            animation: slideUp 0.35s ease forwards;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 18px 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+            transition: transform 0.15s;
+        }
+
+        .btn-main:active {
+            transform: scale(0.97);
+        }
+
+        .btn-main:disabled {
+            background: #2f3542;
+            color: #747d8c;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* =========================================
+           3. مشغل الأغنية + الصورة الدائرية المظبوطة
+        ========================================= */
+        .music-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(165, 94, 234, 0.15));
+            border: 1px solid rgba(255, 117, 140, 0.3);
+            border-radius: 18px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .music-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .hero-photo-wrap {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .hero-photo {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.45);
+            background: #140818;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .t-box {
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(255, 117, 140, 0.22);
+            border-radius: 14px;
+            padding: 10px 4px;
+            text-align: center;
+        }
+
+        .t-num {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .t-lbl {
+            font-size: 0.68rem;
+            color: #bbb;
+        }
+
+        .quote-box {
+            font-size: 0.94rem;
+            line-height: 1.75;
+            color: #f1f2f6;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 15px;
+            border-radius: 16px;
+            border-right: 3px solid var(--primary);
+        }
+
+        /* =========================================
+           4. رسايل الحب وجوابات Open When
+        ========================================= */
+        .envelopes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .env-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 117, 140, 0.25);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .env-card:active {
+            transform: scale(0.96);
+            background: rgba(255, 71, 87, 0.2);
+        }
+
+        .random-love-display {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.98rem;
+            line-height: 1.75;
+            padding: 18px;
+            background: rgba(0, 0, 0, 0.38);
+            border-radius: 18px;
+            border: 1px dashed rgba(255, 211, 42, 0.4);
+            margin-bottom: 14px;
+            transition: opacity 0.25s;
+        }
+
+        /* =========================================
+           5. بنك الحب والكوبونات
+        ========================================= */
+        .coupon-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .buy-pill {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .ticket-item {
+            background: linear-gradient(90deg, rgba(46, 213, 115, 0.14), rgba(165, 94, 234, 0.14));
+            border: 1px dashed var(--mint);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        /* =========================================
+           6. المود + الكبسولة + العجلة + الاختبار
+        ========================================= */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .mood-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .mood-btn.selected {
+            border-color: var(--primary);
+            background: rgba(255, 71, 87, 0.22);
+        }
+
+        .input-dark {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px;
+            color: #fff;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .capsule-box {
+            background: rgba(165, 94, 234, 0.12);
+            border: 1px solid rgba(165, 94, 234, 0.35);
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 205px;
+            height: 205px;
+            margin: 14px auto;
+        }
+
+        .wheel-arrow {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.6rem;
+            z-index: 5;
+        }
+
+        #spin-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            background: conic-gradient(
+                #ff4757 0deg 60deg,
+                #ffa502 60deg 120deg,
+                #2ed573 120deg 180deg,
+                #1e90ff 180deg 240deg,
+                #a55eea 240deg 300deg,
+                #ff6b81 300deg 360deg
+            );
+            transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel-center {
+            width: 48px;
+            height: 48px;
+            background: #fff;
+            color: #000;
+            border-radius: 50%;
+            font-weight: 900;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .quiz-opt {
+            width: 100%;
+            text-align: right;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 2px 12px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #888;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-btn .ico {
+            font-size: 1.2rem;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* نافذة الجوابات */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(10px);
+            z-index: 500;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: linear-gradient(145deg, #1d0b24, #2f1033);
+            border: 1px solid var(--primary);
+            border-radius: 26px;
+            padding: 24px 18px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ==========================================
+         شاشة كلمة السر
+    ========================================== -->
+    <div id="lock-overlay">
+        <div class="lock-box">
+            <div class="lock-pulse">🔐</div>
+            <h2 style="font-weight: 900; margin-bottom: 4px;">عالم يوسف & رحومة</h2>
+            <p style="font-size: 0.82rem; color: #bbb;">اكتبي كلمة السر الخاصة بينا عشان تدخلي ✨</p>
+            <input type="password" id="pass-input" class="pass-field" placeholder="••••" onkeyup="if(event.key==='Enter') unlockApp()">
+            <button class="btn-main" onclick="unlockApp()">افتحي العالم ❤️🔓</button>
+            <p id="pass-err" style="color: #ff4757; font-size: 0.78rem; margin-top: 10px; display: none;">كلمة السر غلط يا رحومة.. ركزي وجربي تاني! 😅</p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         الهيدر العلوي
+    ========================================== -->
+    <header class="app-header">
+        <div class="header-brand">
+            <!-- صورتكم الصغيرة في الهيدر -->
+            <img src="photo.jpg" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=200'" class="mini-avatar" alt="رحومة">
+            <div class="brand-text">
+                <h2>عالم رحومة 👑</h2>
+                <span>يوسف & رحمة للأبد</span>
+            </div>
+        </div>
+        <div class="header-stats">
+            <div class="stat-pill">🔥 <span id="top-streak">0</span></div>
+            <div class="stat-pill">🪙 <span id="top-coins">0</span></div>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- ==========================================
+             1. الرئيسية (Home)
+        ========================================== -->
+        <section class="tab-view active" id="view-home">
+            <!-- مشغل أغنية عمرو دياب -->
+            <div class="music-bar">
+                <div>
+                    <div style="font-size: 0.86rem; font-weight: 800;">🎵 أغنية عمرو دياب</div>
+                    <div style="font-size: 0.7rem; color: #ccc;">شغلي المزيكا وعيشي الجو</div>
+                </div>
+                <button class="music-btn" id="music-toggle" onclick="toggleSong()">تشغيل ▶</button>
+            </div>
+
+            <!-- الكارت الرئيسي بالصورة والعداد -->
+            <div class="glass-card" style="text-align: center;">
+                <div class="hero-photo-wrap">
+                    <img src="photo.jpg" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300'" class="hero-photo" alt="صورة لينا">
+                </div>
+                <h1 style="font-size: 1.3rem; font-weight: 900; color: #ffb199;">كل ثانية معاكِ حياة ❤️</h1>
+                <p style="font-size: 0.78rem; color: #bbb; margin-bottom: 12px;">من يوم الجمعة 13 نوفمبر الساعة 7:19 مساءً</p>
+
+                <div class="timer-grid">
+                    <div class="t-box"><div class="t-num" id="d-val">0</div><div class="t-lbl">يوم</div></div>
+                    <div class="t-box"><div class="t-num" id="h-val">0</div><div class="t-lbl">ساعة</div></div>
+                    <div class="t-box"><div class="t-num" id="m-val">0</div><div class="t-lbl">دقيقة</div></div>
+                    <div class="t-box"><div class="t-num" id="s-val">0</div><div class="t-lbl">ثانية</div></div>
+                </div>
+            </div>
+
+            <!-- الستريك اليومي -->
+            <div class="glass-card">
+                <div class="card-head">
+                    <div class="card-title">🔥 ستريك الدخول اليومي: <span id="streak-num" style="color: var(--accent);">0</span> يوم</div>
+                    <span style="font-size: 0.75rem; color: var(--mint);">+30 🪙 يومياً</span>
+                </div>
+                <button class="btn-main" id="checkin-btn" onclick="doDailyCheckIn()">سجلي حضور النهاردة (+30 🪙)</button>
+            </div>
+
+            <!-- رسالة اليوم المتجددة -->
+            <div class="glass-card">
+                <div class="card-head">
+                    <div class="card-title">💌 رسالة النهاردة ليكِ</div>
+                    <span style="font-size: 0.72rem; color: #aaa;" id="today-lbl"></span>
+                </div>
+                <div class="quote-box" id="daily-quote-box"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. رسايل الحب وجوابات Open When
+        ========================================== -->
+        <section class="tab-view" id="view-letters">
+            <div class="glass-card">
+                <div class="card-head">
+                    <div class="card-title">✉️ افتحي الجواب لما...</div>
+                </div>
+                <div class="envelopes-grid">
+                    <div class="env-card" onclick="openEnvelope('sad')">
+                        <div style="font-size: 1.7rem;">🥺</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">تكوني مضايقة أو مخنوقة</div>
+                    </div>
+                    <div class="env-card" onclick="openEnvelope('miss')">
+                        <div style="font-size: 1.7rem;">💭</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">أوحشك وأنا مش جنبك</div>
+                    </div>
+                    <div class="env-card" onclick="openEnvelope('fight')">
+                        <div style="font-size: 1.7rem;">🏳️</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">نكون متخانقين وزعلانين</div>
+                    </div>
+                    <div class="env-card" onclick="openEnvelope('sleep')">
+                        <div style="font-size: 1.7rem;">🌙</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">تيجي تنامي بالليل</div>
+                    </div>
+                    <div class="env-card" onclick="openEnvelope('happy')">
+                        <div style="font-size: 1.7rem;">✨</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">تكوني مبسوطة ورايقة</div>
+                    </div>
+                    <div class="env-card" onclick="openEnvelope('love')">
+                        <div style="font-size: 1.7rem;">👑</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px;">تحبي تعرفي غلاوتك عندي</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-head">
+                    <div class="card-title">💖 بحر رسايل الحب</div>
+                    <span style="font-size: 0.75rem; color: var(--accent);" id="love-count-lbl">1 / 35</span>
+                </div>
+                <div class="random-love-display" id="love-display-box">
+                    دوسي على الزرار تحت واقري رسالة جديدة طالعة من قلب يوسف ليكِ ❤️
+                </div>
+                <button class="btn-main" onclick="nextLoveMessage()">هاتي رسالة حب تانية 💌</button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. بنك الحب والكوبونات (Love Bank)
+        ========================================== -->
+        <section class="tab-view" id="view-bank">
+            <div class="glass-card">
+                <div class="card-head">
+                    <div class="card-title">🏦 متجر الكوبونات الحقيقية</div>
+                    <span style="color: var(--accent); font-weight: 800;">رصيدك: <span id="bank-coins">0</span> 🪙</span>
+                </div>
+                <p style="font-size: 0.78rem; color: #bbb; margin-bottom: 12px;">جمعي نقط واشتري كوبونات تنفذيها مع يوسف في الحقيقة!</p>
+
+                <div class="coupon-row">
+                    <div>
+                        <h4 style="font-size: 0.88rem;">🍫 عزومة شوكولاتة أو حاجة حلوة</h4>
+                        <p style="font-size: 0.72rem; color: #aaa;">تتنفذ في أقرب مقابلة</p>
+                    </div>
+                    <button class="buy-pill" onclick="purchaseCoupon('عزومة شوكولاتة 🍫', 60)">60 🪙</button>
+                </div>
+
+                <div class="coupon-row">
+                    <div>
+                        <h4 style="font-size: 0.88rem;">🏳️ كوبون إلغاء خناقة فوراً</h4>
+                        <p style="font-size: 0.72rem; color: #aaa;">يوسف يصالحك حالاً من غير نقاش</p>
+                    </div>
+                    <button class="buy-pill" onclick="purchaseCoupon('إلغاء خناقة فوراً 🏳️', 100)">100 🪙</button>
+                </div>
+
+                <div class="coupon-row">
+                    <div>
+                        <h4 style="font-size: 0.88rem;">👑 حكم ملكي يتنفذ حالاً</h4>
+                        <p style="font-size: 0.72rem; color: #aaa;">اطلبي أي طلب ويوسف ينفذه</p>
+                    </div>
+                    <button class="buy-pill" onclick="purchaseCoupon('حكم ملكي يتنفذ حالاً 👑', 150)">150 🪙</button>
+                </div>
+
+                <div class="coupon-row">
+                    <div>
+                        <h4 style="font-size: 0.88rem;">🎤 فويس نوت اعتراف طويل</h4>
+                        <p style="font-size: 0.72rem; color: #aaa;">رسالة صوتية كلها كلام حلو ليكِ</p>
+                    </div>
+                    <button class="buy-pill" onclick="purchaseCoupon('فويس نوت اعتراف 🎤', 40)">40 🪙</button>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-title" style="margin-bottom: 6px;">🎟️ كوبوناتك المشتراة</div>
+                <p style="font-size: 0.74rem; color: #aaa;">خدي سكرين شوت للكوبون وابعتيه ليوسف في الشات:</p>
+                <div id="owned-tickets-box">
+                    <div style="font-size: 0.8rem; color: #777; text-align: center; margin-top: 10px;">لسه مشتريتيش كوبونات!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. المود والكبسولة (Mood & Capsule)
+        ========================================== -->
+        <section class="tab-view" id="view-mood">
+            <div class="glass-card">
+                <div class="card-title" style="margin-bottom: 10px;">🌡️ مودك إيه دلوقتي؟</div>
+                <div class="mood-grid">
+                    <div class="mood-btn" onclick="pickMood(this, 'رايقة ومبسوطة 🌸', 'يا رب دايماً رايقة! ابعتي ليوسف دلوقتي إيموجي حلو يفرحه زيك ❤️')">
+                        <div style="font-size: 1.6rem;">🌸</div><div style="font-size: 0.75rem;">رايقة</div>
+                    </div>
+                    <div class="mood-btn" onclick="pickMood(this, 'متنكدة وعايزة أتخانق 💣', 'تحذير! رحومة في وضع الخطر.. روحي قولي ليوسف يصالحك حالا أو يبعتلك شوكولاتة 😂🍫')">
+                        <div style="font-size: 1.6rem;">💣</div><div style="font-size: 0.75rem;">متنكدة</div>
+                    </div>
+                    <div class="mood-btn" onclick="pickMood(this, 'مشتاقة ليوسف 🥺', 'متتكسفيش وادخلي الشات قوليله (وحشتني) وشوفي رد فعله هيعمل إزاي 🤭❤️')">
+                        <div style="font-size: 1.6rem;">🥺</div><div style="font-size: 0.75rem;">مشتاقة</div>
+                    </div>
+                    <div class="mood-btn" onclick="pickMood(this, 'جعانة 🍔', 'الجوع كافر! ابعتي ليوسف قوليله أنا جعانة وخليه يرشحلك تاكلي إيه 😎🍕')">
+                        <div style="font-size: 1.6rem;">🍔</div><div style="font-size: 0.75rem;">جعانة</div>
+                    </div>
+                    <div class="mood-btn" onclick="pickMood(this, 'زهقانة 🥱', 'ادخلي قسم الألعاب ولفي العجلة أو افتحي شات يوسف وابدئي معاه نقاش هبل 😂')">
+                        <div style="font-size: 1.6rem;">🥱</div><div style="font-size: 0.75rem;">زهقانة</div>
+                    </div>
+                    <div class="mood-btn" onclick="pickMood(this, 'نعسانة 😴', 'تصبحي على ألف خير يا أغلى الناس.. نامي كويس عشان تصحي فايقة ليوسف 🌙❤️')">
+                        <div style="font-size: 1.6rem;">😴</div><div style="font-size: 0.75rem;">نعسانة</div>
+                    </div>
+                </div>
+                <div class="quote-box" id="mood-advice-box" style="display: none;"></div>
+            </div>
+
+            <!-- كبسولة الزمن -->
+            <div class="glass-card">
+                <div class="card-title" style="margin-bottom: 6px;">⏳ كبسولة الزمن السرية</div>
+                <p style="font-size: 0.78rem; color: #bbb; margin-bottom: 10px;">اكتبي ذكرى أو أمنية واقفليها بوقت معين متتفتحش غير لما ييجي ميعادها!</p>
+                <textarea id="cap-msg" class="input-dark" rows="2" placeholder="اكتبي رسالتك للمستقبل..."></textarea>
+                <select id="cap-days" class="input-dark">
+                    <option value="1">تتفتح بكرة (بعد 24 ساعة)</option>
+                    <option value="3">تتفتح بعد 3 أيام</option>
+                    <option value="7">تتفتح بعد أسبوع</option>
+                    <option value="30">تتفتح بعد شهر</option>
+                </select>
+                <button class="btn-main" onclick="addTimeCapsule()">شمعي الكبسولة واقفليها 🔒</button>
+                <div id="capsules-container"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. الألعاب والعجلة (Games & Quiz)
+        ========================================== -->
+        <section class="tab-view" id="view-games">
+            <!-- عجلة الحظ -->
+            <div class="glass-card" style="text-align: center;">
+                <div class="card-title" style="justify-content: center;">🎡 عجلة الحظ اليومية</div>
+                <p style="font-size: 0.78rem; color: #bbb;">ليكي لفة مجانية كل يوم تكسبي منها نقط!</p>
+                <div class="wheel-container">
+                    <div class="wheel-arrow">🔻</div>
+                    <div id="spin-wheel"><div class="wheel-center">لفي</div></div>
+                </div>
+                <div class="quote-box" id="wheel-status" style="margin-bottom: 12px; text-align: center;">جربي حظك النهاردة!</div>
+                <button class="btn-main" id="spin-btn" onclick="spinWheel()">لفي عجلة النهاردة 🎲</button>
+            </div>
+
+            <!-- اختبار سريع -->
+            <div class="glass-card">
+                <div class="card-title" style="margin-bottom: 8px;">🧠 تحدي: مين أكتر حد بيحبك؟</div>
+                <p style="font-size: 0.85rem; color: #ddd; margin-bottom: 10px;">لو يوسف متضايق أو مضغوط، إيه أكتر حاجة بتفرحه في ثانية؟</p>
+                <button class="quiz-opt" onclick="answerQuiz(true)">1. لما تكلميه وتطمني عليه وتضحكي معاه ❤️</button>
+                <button class="quiz-opt" onclick="answerQuiz(false)">2. لما تسيبيه لوحده ومتسأليش فيه 🙄</button>
+                <button class="quiz-opt" onclick="answerQuiz(false)">3. لما تتخانقي معاه من غير سبب 💣</button>
+                <div id="quiz-feedback" style="font-size: 0.85rem; margin-top: 8px; font-weight: 700;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة قراءة الجوابات -->
+    <div class="modal-bg" id="env-modal">
+        <div class="modal-box">
+            <div style="font-size: 2.5rem;" id="m-emoji">💌</div>
+            <h3 style="color: var(--accent); margin: 6px 0;" id="m-title">رسالة ليكِ</h3>
+            <div class="quote-box" id="m-text" style="margin: 14px 0 18px; text-align: center;"></div>
+            <button class="btn-main" onclick="closeEnvelope()">اقفلي الجواب ❤️</button>
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="goTab('home', this)"><span class="ico">🏠</span><span>الرئيسية</span></button>
+        <button class="nav-btn" onclick="goTab('letters', this)"><span class="ico">💌</span><span>رسايل</span></button>
+        <button class="nav-btn" onclick="goTab('bank', this)"><span class="ico">🏦</span><span>البنك</span></button>
+        <button class="nav-btn" onclick="goTab('mood', this)"><span class="ico">⏳</span><span>مود & كبسولة</span></button>
+        <button class="nav-btn" onclick="goTab('games', this)"><span class="ico">🎡</span><span>ألعاب</span></button>
+    </nav>
+
+    <!-- ملف صوت أغنية عمرو دياب (ارفعها باسم song.mp3 جنب الملف) -->
+    <audio id="amr-song" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /* =========================================
+           1. خلفية النجوم المتحركة
+        ========================================= */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function resizeBg() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        for (let i = 0; i < 45; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 0.5,
+                s: Math.random() * 0.35 + 0.1,
+                o: Math.random() * 0.6 + 0.2
+            });
+        }
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(st => {
+                ctx.fillStyle = `rgba(255, 117, 140, ${st.o})`;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fill();
+                st.y -= st.s;
+                if (st.y < 0) st.y = canvas.height;
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        /* =========================================
+           2. نظام كلمة السر (Password Vault)
+        ========================================= */
+        function unlockApp() {
+            const val = document.getElementById('pass-input').value.trim();
+            const SECRET_PASS = "1234"; // تقدر تغير كلمة السر من هنا
+            if (val === SECRET_PASS) {
+                document.getElementById('lock-overlay').classList.add('unlocked');
+                // محاولة تشغيل الأغنية تلقائياً عند الفتح إذا كانت مرفوعة
+                const audio = document.getElementById('amr-song');
+                audio.play().then(() => {
+                    isSongPlaying = true;
+                    const btn = document.getElementById('music-toggle');
+                    btn.innerText = "إيقاف ⏸";
+                    btn.style.background = "#2ed573";
+                }).catch(() => {});
+            } else {
+                document.getElementById('pass-err').style.display = 'block';
+            }
+        }
+
+        /* =========================================
+           3. مشغل أغنية عمرو دياب
+        ========================================= */
+        let isSongPlaying = false;
+        function toggleSong() {
+            const audio = document.getElementById('amr-song');
+            const btn = document.getElementById('music-toggle');
+            if (!isSongPlaying) {
+                audio.play().then(() => {
+                    isSongPlaying = true;
+                    btn.innerText = "إيقاف ⏸";
+                    btn.style.background = "#2ed573";
+                }).catch(() => {
+                    alert("ارفع ملف الأغنية باسم song.mp3 في نفس مجلد GitHub عشان تشتغل معاك!");
+                });
+            } else {
+                audio.pause();
+                isSongPlaying = false;
+                btn.innerText = "تشغيل ▶";
+                btn.style.background = "var(--primary)";
+            }
+        }
+
+        /* =========================================
+           4. حفظ البيانات (LocalStorage)
+        ========================================= */
+        let state = JSON.parse(localStorage.getItem('rahma_ultimate_v1')) || {
+            coins: 60,
+            streak: 0,
+            lastCheckIn: null,
+            lastSpin: null,
+            coupons: [],
+            capsules: [],
+            quizDone: false
+        };
+
+        function saveState() {
+            localStorage.setItem('rahma_ultimate_v1', JSON.stringify(state));
+            refreshUI();
+        }
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+
+        function refreshUI() {
+            document.getElementById('top-coins').innerText = state.coins;
+            document.getElementById('bank-coins').innerText = state.coins;
+            document.getElementById('top-streak').innerText = state.streak;
+            document.getElementById('streak-num').innerText = state.streak;
+
+            const today = getTodayKey();
+            const checkBtn = document.getElementById('checkin-btn');
+            if (state.lastCheckIn === today) {
+                checkBtn.disabled = true;
+                checkBtn.innerText = "سجلتي حضور النهاردة ✅ (ارجعي بكرة)";
+            }
+
+            const spinBtn = document.getElementById('spin-btn');
+            if (state.lastSpin === today) {
+                spinBtn.disabled = true;
+                spinBtn.innerText = "لفيتي عجلة النهاردة ✅ (ارجعي بكرة)";
+            }
+
+            renderCoupons();
+            renderCapsules();
+        }
+
+        /* =========================================
+           5. التنقل بين الأقسام
+        ========================================= */
+        function goTab(tabId, el) {
+            document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + tabId).classList.add('active');
+            el.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================
+           6. العداد الحي من الجمعة 13 نوفمبر 7:19 م
+        ========================================= */
+        const fridayStart = new Date('2026-11-13T19:19:00');
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - fridayStart;
+            if (diff > 0) {
+                document.getElementById('d-val').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('h-val').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById('m-val').innerText = Math.floor((diff / 1000 / 60) % 60);
+                document.getElementById('s-val').innerText = Math.floor((diff / 1000) % 60);
+            }
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        /* =========================================
+           7. تسجيل الحضور اليومي ورسالة اليوم
+        ========================================= */
+        function doDailyCheckIn() {
+            const today = getTodayKey();
+            if (state.lastCheckIn === today) return;
+            state.streak += 1;
+            state.coins += 30;
+            state.lastCheckIn = today;
+            saveState();
+            alert("عاش يا رحومة! 🔥 كسبتي 30 نقطة والستريك زاد يوم!");
+        }
+
+        const dailyQuotes = [
+            "صباحك أو مسائك ورد يا رحومة.. حبيت أفكرك إن وجودك في يومي هو أحلى حاجة بتحصل لي بجد ❤️",
+            "مهما كان يومك طويل أو متعب، افتكري إن في واحد هنا بيفرح لمجرد إنك بتكلميه ✨",
+            "النهاردة يوم جديد، ولسه غلاوتك في قلبي بتزيد عن امبارح وأول امبارح 🥰",
+            "أنتِ مش مجرد حد عادي في حياتي، أنتِ الراحة والضحكة الحلوة اللي بستناها كل يوم 💖",
+            "كل ما تفتحي اللينك ده افتكري إن يوسف عمله مخصوص عشان يشوف ضحكتك الحلوة 😊❤️",
+            "ربنا يخليكي ليا وميحرمنيش من كلامك ولا من رخامتك اللذيذة دي أبداً 😂❤️",
+            "لو الدنيا كلها زعلتك، أنا دايماً في صفك ومعاكي في أي وقت يا أغلى الناس 🌟"
+        ];
+        const dayIdx = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+        document.getElementById('daily-quote-box').innerText = dailyQuotes[dayIdx % dailyQuotes.length];
+        document.getElementById('today-lbl').innerText = new Date().toLocaleDateString('ar-EG');
+
+        /* =========================================
+           8. الجوابات و 35 رسالة حب
+        ========================================= */
+        const envelopesData = {
+            sad: { emoji: "🥺❤️", title: "لما تكوني مضايقة أو مخنوقة", text: "حقك عليا من أي حاجة تضايقك يا رحومة. عايزك تعرفي إنك مش لوحدك أبداً، وأنا جنبك في أي وقت تسمعيني وتفضفضي بكل اللي جواكِ. مفيش حاجة في الدنيا تستاهل تزعل عيونك الحلوة دي." },
+            miss: { emoji: "💭💖", title: "لما أوحشك وأنا مش جنبك", text: "لو فتحتي الجواب ده دلوقتي فاعرفي إني أنا كمان بفكر فيكِ ومفتقدك جداً. المسافات أو الوقت عمرهم ما بيقللوا من وجودك جوا قلبي، ابعتيلي رسالة دلوقتي وقوليلي إنك فتحتي الجواب ده!" },
+            fight: { emoji: "🏳️❤️", title: "لما نكون متخانقين وزعلانين", text: "مهما اختلفنا أو اتخانقنا، عمر ما زعلنا هيكون أكبر من حبنا وغلاوتك عندي. أنا ممكن أعند شوية بس عمري ما أقدر أستغنى عنك ولا أهون عليا زعلك. يلا نصفي القلوب ونرجع نضحك سوا." },
+            sleep: { emoji: "🌙✨", title: "لما تيجي تنامي بالليل", text: "تصبحي على ألف خير وسعادة يا أجمل حاجة في حياتي. غمضي عيونك وارتاحي من تعب اليوم كله، وافتكري إنك آخر حاجة بفكر فيها قبل ما أنام وأول حاجة بتيجي في بالي أول ما أصحى." },
+            happy: { emoji: "🎉🌸", title: "لما تكوني مبسوطة ورايقة", text: "يا رب الضحكة والفرحة ميفارقوش وشك أبداً! فرحتك بتفرحني أضعاف ما تتخيلي، ولما بشوفك مبسوطة بحس إني ملكت الدنيا كلها." },
+            love: { emoji: "👑❤️", title: "غلاوتك في قلبي", text: "لو حابة تعرفي مكانك فين، فأنتِ في حتة لوحدك محدش قرب منها ولا هيقرب. أنتِ اختياري الأول والأخير، وكل يوم بيعدي عليا معاكي بتأكد إني كسبت أجمل قلب في الدنيا." }
+        };
+
+        function openEnvelope(key) {
+            const item = envelopesData[key];
+            document.getElementById('m-emoji').innerText = item.emoji;
+            document.getElementById('m-title').innerText = item.title;
+            document.getElementById('m-text').innerText = item.text;
+            document.getElementById('env-modal').style.display = 'flex';
+        }
+
+        function closeEnvelope() {
+            document.getElementById('env-modal').style.display = 'none';
+        }
+
+        const bigLoveList = [
+            "بحب طريقتك في الكلام اللي بتخلي أي حوار بينا ليه طعم تاني خالص ❤️",
+            "أنتِ الشخص الوحيد اللي بقدر أتكلم معاه من غير ما أفكر الكلام هيطلع إزاي ✨",
+            "ضحكتك هي أحلى صوت ممكن أسمعه في يومي كله 🥰",
+            "كل تفصيلة فيكِ بتشدني ليكِ أكتر من الأول بكتير 💖",
+            "لما بشوف اسمك بينور على شاشة الموبايل، قلبي بيفرح لوحده 🤭",
+            "وجودك جنبي بيديني طاقة إيجابية تخليني أقدر أواجه أي حاجة 💪❤️",
+            "بحب عفويتك وبراءتك وطيبة قلبك اللي مفيش زيها اتنين 🌸",
+            "أنتِ مش بس حبيبتي، أنتِ صاحبتي وأقرب إنسانة لروحي 🏡❤️",
+            "بستنى الوقت اللي هنتكلم فيه بفارغ الصبر كأني لسه بكلمك لأول مرة ✨",
+            "مهما كتبت كلام حلو مش هيكفي يوصف ربع غلاوتك جوا قلبي 💌",
+            "أنتِ الحظ الحلو اللي ربنا عوضني بيه في الدنيا دي 🍀❤️",
+            "بحب غيرتك واهتمامك وخوفك عليا في أبسط التفاصيل 🥺",
+            "معاكِ الوقت بيعدي بسرعة رهيبة ومبحسش بأي ملل أبداً ⏳💖",
+            "عينيكِ وكلامك فيهم سحر بيخطفني من العالم كله ✨",
+            "وعد مني إني هفضل دايماً سندك وضهرك وأكتر حد بيحبك ويخاف عليكِ 🤝❤️",
+            "لو رجع بيا الزمن ألف مرة، هختارك أنتِ في كل مرة من غير تردد 💍",
+            "أنتِ السبب في إن أيامي بقى ليها لون وطعم مختلف تماماً 🌈",
+            "بفرح لما بلاقيكي بتشاركيني تفاصيل يومك الصغيرة قبل الكبيرة 🥰",
+            "صوتك لوحده كفيل يهدي أي توتر أو تعب جوايا 🎶❤️",
+            "ربنا يديمك نعمة في حياتي وميحرمنيش من وجودك أبداً 🤲💖",
+            "حتى في عز رخامتك وعنادك، بتفضلي أحلى حد على قلبي 😂❤️",
+            "أنا محظوظ إني لقيت إنسانة زيك بتفهمني من غير ما أتكلم ✨",
+            "كل أغنية حلوة بسمعها بتفكرني بيكِ وبكلامنا سوا 🎵",
+            "مكانك جوا قلبي محفوظ ومقفول عليكِ لوحدك للأبد 🔐❤️",
+            "بستنى اللحظة اللي أشوفك فيها مبسوطة ومحققة كل اللي نفسك فيه 🌟",
+            "أنتِ أجمل صدفة حصلت لي وأحلى قرار أخدته في حياتي 💖",
+            "لما بتغيب عني شوية بحس إن اليوم ناقصه أهم حاجة فيه ⏳",
+            "ابتسامتك بتخلي الدنيا كلها تضحك في عيني 😊❤️",
+            "بحب اهتمامك بكلامي وذاكرتك القوية في كل تفصيلة بينا ✨",
+            "أنتِ الوطن والراحة والأمان اللي بدور عليهم في الدنيا دي 🏡💖",
+            "كل يوم بيعدي بكتشف فيكِ حاجة جديدة تخليني أحبك أكتر 🥰",
+            "وجودك معايا بيهون عليا أي ضغط أو تعب بمر بيه 💪❤️",
+            "أنا فخور بيكِ وبكل حاجة بتعمليها وبشخصيتك الجميلة 👑",
+            "دعوتي دايماً إن ربنا يجمعنا على خير ويفرح قلبك دايماً 🤲❤️",
+            "بحبك يا رحومة حب ميتوصفش بكلام ولا يكفيه ألف سطر ❤️✨"
+        ];
+        let msgIndex = 0;
+
+        function nextLoveMessage() {
+            const box = document.getElementById('love-display-box');
+            box.style.opacity = 0;
+            setTimeout(() => {
+                box.innerText = bigLoveList[msgIndex];
+                document.getElementById('love-count-lbl').innerText = `${msgIndex + 1} / ${bigLoveList.length}`;
+                box.style.opacity = 1;
+                msgIndex = (msgIndex + 1) % bigLoveList.length;
+            }, 200);
+        }
+
+        /* =========================================
+           9. بنك الحب والكوبونات
+        ========================================= */
+        function purchaseCoupon(name, cost) {
+            if (state.coins < cost) {
+                alert(`رصيدك الحالي (${state.coins} 🪙) مش مكفي! جمعي نقط أكتر من الدخول اليومي أو العجلة.`);
+                return;
+            }
+            state.coins -= cost;
+            const code = "VIP-" + Math.floor(1000 + Math.random() * 9000);
+            state.coupons.push({ name, code, date: new Date().toLocaleDateString('ar-EG') });
+            saveState();
+            alert(`مبروك! اشتريتي "${name}" 🎉 خدي سكرين شوت من تحت وابعتيه ليوسف!`);
+        }
+
+        function renderCoupons() {
+            const box = document.getElementById('owned-tickets-box');
+            if (state.coupons.length === 0) return;
+            box.innerHTML = '';
+            state.coupons.forEach(c => {
+                box.innerHTML += `
+                    <div class="ticket-item">
+                        <div><b>${c.name}</b><div style="font-size:0.7rem;color:#ccc;">${c.date}</div></div>
+                        <span style="background:#000;padding:4px 8px;border-radius:8px;color:var(--accent);font-weight:800;">${c.code}</span>
+                    </div>
+                `;
+            });
+        }
+
+        /* =========================================
+           10. المود + كبسولة الزمن + العجلة + الاختبار
+        ========================================= */
+        function pickMood(el, title, advice) {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            const box = document.getElementById('mood-advice-box');
+            box.style.display = 'block';
+            box.innerHTML = `<b style="color:var(--accent);">${title}</b><br>${advice}`;
+        }
+
+        function addTimeCapsule() {
+            const text = document.getElementById('cap-msg').value.trim();
+            const days = parseInt(document.getElementById('cap-days').value);
+            if (!text) return alert("اكتبي رسالة الأول جوه الكبسولة!");
+            const unlockAt = Date.now() + days * 24 * 60 * 60 * 1000;
+            state.capsules.push({ text, unlockAt });
+            document.getElementById('cap-msg').value = '';
+            saveState();
+            alert(`تم تشميع الكبسولة 🔒 وهتتفتح بعد ${days} يوم!`);
+        }
+
+        function renderCapsules() {
+            const list = document.getElementById('capsules-container');
+            list.innerHTML = '';
+            const now = Date.now();
+            state.capsules.forEach(cap => {
+                const open = now >= cap.unlockAt;
+                const dateStr = new Date(cap.unlockAt).toLocaleDateString('ar-EG');
+                if (open) {
+                    list.innerHTML += `<div class="capsule-box" style="border-color:#2ed573;"><b style="color:#2ed573;">🔓 كبسولة اتفتحت!</b><p style="margin-top:4px;font-size:0.9rem;">${cap.text}</p></div>`;
+                } else {
+                    list.innerHTML += `<div class="capsule-box"><b style="color:var(--accent);">🔒 كبسولة مغلقة</b><p style="font-size:0.76rem;color:#ccc;margin-top:4px;">هتتفتح يوم: ${dateStr}</p></div>`;
+                }
+            });
+        }
+
+        let currentDeg = 0;
+        const prizes = [
+            { msg: "مبروك! كسبتي +50 نقطة زيادة 🪙🎉", val: 50 },
+            { msg: "كسبتي +25 نقطة 🪙 + ابعتي ليوسف فويس نوت دلوقتي 🎤", val: 25 },
+            { msg: "يا بختك! كسبتي +80 نقطة دفعة واحدة 🔥🪙", val: 80 },
+            { msg: "كسبتي +35 نقطة 🪙 + صوري أي حاجة جنبك وابعتيها ليوسف 📸", val: 35 },
+            { msg: "كسبتي +45 نقطة 🪙 + قولي ليوسف كلمة حلوة في الشات ❤️", val: 45 }
+        ];
+
+        function spinWheel() {
+            const today = getTodayKey();
+            if (state.lastSpin === today) return;
+            const btn = document.getElementById('spin-btn');
+            const wheel = document.getElementById('spin-wheel');
+            const status = document.getElementById('wheel-status');
+
+            btn.disabled = true;
+            currentDeg += Math.floor(Math.random() * 360) + 1440;
+            wheel.style.transform = `rotate(${currentDeg}deg)`;
+            status.innerText = "العجلة بتلف... 🤞";
+
+            setTimeout(() => {
+                const win = prizes[Math.floor(Math.random() * prizes.length)];
+                state.coins += win.val;
+                state.lastSpin = today;
+                status.innerText = win.msg;
+                saveState();
+            }, 3600);
+        }
+
+        function answerQuiz(isCorrect) {
+            const fb = document.getElementById('quiz-feedback');
+            if (isCorrect) {
+                fb.style.color = "#2ed573";
+                if (!state.quizDone) {
+                    state.coins += 20;
+                    state.quizDone = true;
+                    saveState();
+                    fb.innerText = "إجابة صح 100%! كسبتي +20 نقطة هدية 🪙❤️";
+                } else {
+                    fb.innerText = "إجابة صح 100% يا شطورة ❤️";
+                }
+            } else {
+                fb.style.color = "#ff4757";
+                fb.innerText = "غلط طبعاً! جربي الاختيار الصح 😂";
+            }
+        }
+
+        refreshUI();
+    </script>
+</body>
+</html>
